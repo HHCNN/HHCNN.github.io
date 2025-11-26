@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>中医抓药小游戏</title>
+    <style>
+        body {
+            font-family: 'Microsoft YaHei', sans-serif;
+            background-color: #f5f0e1;
+            color: #5c3d2e;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 900px;
+            width: 100%;
+            background-color: #e8d5c4;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #d4a76a;
+        }
+        
+        h1 {
+            color: #8b4513;
+            font-size: 28px;
+        }
+        
+        .game-area {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .prescription {
+            flex: 1;
+            min-width: 300px;
+            background-color: #f9f3e9;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .prescription h2 {
+            color: #8b4513;
+            font-size: 20px;
+            margin-bottom: 15px;
+            text-align: center;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #d4a76a;
+        }
+        
+        .prescription-list {
+            list-style-type: none;
+        }
+        
+        .prescription-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 5px;
+            border-bottom: 1px dotted #d4a76a;
+        }
+        
+        .medicine-cabinet {
+            flex: 2;
+            min-width: 300px;
+            background-color: #d4a76a;
+            border-radius: 10px;
+            padding: 15px;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .medicine-drawer {
+            background-color: #8b4513;
+            color: #f5f0e1;
+            border-radius: 5px;
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            height: 80px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .medicine-drawer:hover {
+            background-color: #a0522d;
+            transform: translateY(-3px);
+        }
+        
+        .medicine-drawer.selected {
+            background-color: #d2691e;
+            box-shadow: 0 0 0 2px #f5f0e1;
+        }
+        
+        .weighing-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background-color: #f9f3e9;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        }
+        
+        .scale {
+            width: 150px;
+            height: 150px;
+            background-color: #d4a76a;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 15px 0;
+            position: relative;
+        }
+        
+        .scale::before {
+            content: '';
+            position: absolute;
+            width: 80%;
+            height: 80%;
+            border: 3px solid #8b4513;
+            border-radius: 50%;
+        }
+        
+        .scale-reading {
+            font-size: 24px;
+            font-weight: bold;
+            color: #8b4513;
+        }
+        
+        .current-medicine {
+            margin-top: 10px;
+            font-size: 18px;
+            color: #5c3d2e;
+        }
+        
+        .weight-controls {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        button {
+            background-color: #8b4513;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #a0522d;
+        }
+        
+        .pot-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 20px;
+        }
+        
+        .pot {
+            width: 120px;
+            height: 100px;
+            background-color: #5c3d2e;
+            border-radius: 10px 10px 50px 50px;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        
+        .pot-lid {
+            width: 130px;
+            height: 20px;
+            background-color: #8b4513;
+            border-radius: 10px;
+            position: absolute;
+            top: -10px;
+            left: -5px;
+        }
+        
+        .bubble {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.7);
+            border-radius: 50%;
+            opacity: 0;
+        }
+        
+        .message {
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #f9f3e9;
+            border-radius: 10px;
+            text-align: center;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .completed {
+            color: #2e8b57;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        
+        .prescription-selector {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        @keyframes bubble {
+            0% {
+                transform: translateY(0);
+                opacity: 0;
+            }
+            50% {
+                opacity: 0.7;
+            }
+            100% {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>中医抓药小游戏</h1>
+            <p>根据药方选择正确的药材并称重，完成后开始熬药</p>
+        </header>
+        
+        <div class="prescription-selector">
+            <label for="prescription-select">选择药方：</label>
+            <select id="prescription-select">
+                <option value="0">桂枝汤（发散风寒）</option>
+                <option value="1">麻黄汤（发汗解表）</option>
+                <option value="2">玉屏风散（益气固表）</option>
+                <option value="3">四物汤（调和营卫）</option>
+            </select>
+        </div>
+        
+        <div class="game-area">
+            <div class="prescription">
+                <h2>当前药方</h2>
+                <ul class="prescription-list" id="prescription-list">
+                    <!-- 药方内容将通过JavaScript动态生成 -->
+                </ul>
+            </div>
+            
+            <div class="medicine-cabinet">
+                <!-- 药材抽屉将通过JavaScript动态生成 -->
+            </div>
+        </div>
+        
+        <div class="weighing-area">
+            <h2>称重区</h2>
+            <div class="scale">
+                <div class="scale-reading">0克</div>
+            </div>
+            <div class="current-medicine">当前药材：无</div>
+            <div class="weight-controls">
+                <button id="add-5g">+5克</button>
+                <button id="add-1g">+1克</button>
+                <button id="reset">重置</button>
+                <button id="confirm">确认添加</button>
+            </div>
+        </div>
+        
+        <div class="pot-area">
+            <div class="pot">
+                <div class="pot-lid"></div>
+                <!-- 气泡将通过JavaScript动态生成 -->
+            </div>
+            <div class="message">请根据药方开始抓药</div>
+        </div>
+    </div>
+
+    <script>
+        // 药材数据
+        const medicines = [
+            { name: "桂枝", pinyin: "guizhi" },
+            { name: "白芍", pinyin: "baishao" },
+            { name: "生姜", pinyin: "shengjiang" },
+            { name: "大枣", pinyin: "dazao" },
+            { name: "甘草", pinyin: "gancao" },
+            { name: "麻黄", pinyin: "mahuang" },
+            { name: "杏仁", pinyin: "xingren" },
+            { name: "防风", pinyin: "fangfeng" },
+            { name: "白术", pinyin: "baizhu" },
+            { name: "黄芪", pinyin: "huangqi" },
+            { name: "当归", pinyin: "danggui" },
+            { name: "川芎", pinyin: "chuanxiong" }
+        ];
+        
+        // 药方数据
+        const prescriptions = [
+            {
+                name: "桂枝汤（发散风寒）",
+                description: "用于外感风寒表虚证，调和营卫",
+                items: [
+                    { name: "桂枝", targetWeight: 9 },
+                    { name: "白芍", targetWeight: 9 },
+                    { name: "生姜", targetWeight: 9 },
+                    { name: "大枣", targetWeight: 12 },
+                    { name: "甘草", targetWeight: 6 }
+                ]
+            },
+            {
+                name: "麻黄汤（发汗解表）",
+                description: "用于外感风寒表实证，发汗解表",
+                items: [
+                    { name: "麻黄", targetWeight: 9 },
+                    { name: "桂枝", targetWeight: 6 },
+                    { name: "杏仁", targetWeight: 9 },
+                    { name: "甘草", targetWeight: 3 }
+                ]
+            },
+            {
+                name: "玉屏风散（益气固表）",
+                description: "用于表虚自汗，益气固表",
+                items: [
+                    { name: "黄芪", targetWeight: 12 },
+                    { name: "白术", targetWeight: 12 },
+                    { name: "防风", targetWeight: 6 }
+                ]
+            },
+            {
+                name: "四物汤（调和营卫）",
+                description: "用于血虚证，调和营卫气血",
+                items: [
+                    { name: "当归", targetWeight: 10 },
+                    { name: "川芎", targetWeight: 8 },
+                    { name: "白芍", targetWeight: 12 },
+                    { name: "熟地", targetWeight: 12 }
+                ]
+            }
+        ];
+        
+        // 游戏状态
+        let gameState = {
+            currentPrescription: prescriptions[0],
+            currentMedicine: null,
+            currentWeight: 0,
+            completedMedicines: [],
+            isBrewing: false
+        };
+        
+        // DOM元素
+        const medicineCabinet = document.querySelector('.medicine-cabinet');
+        const prescriptionList = document.getElementById('prescription-list');
+        const prescriptionSelect = document.getElementById('prescription-select');
+        const scaleReading = document.querySelector('.scale-reading');
+        const currentMedicineDisplay = document.querySelector('.current-medicine');
+        const messageDisplay = document.querySelector('.message');
+        const pot = document.querySelector('.pot');
+        
+        // 初始化药柜
+        function initMedicineCabinet() {
+            medicineCabinet.innerHTML = '';
+            medicines.forEach(medicine => {
+                const drawer = document.createElement('div');
+                drawer.className = 'medicine-drawer';
+                drawer.textContent = medicine.name;
+                drawer.dataset.name = medicine.name;
+                
+                drawer.addEventListener('click', () => {
+                    if (gameState.isBrewing) return;
+                    
+                    // 取消之前选中的药材
+                    document.querySelectorAll('.medicine-drawer').forEach(d => {
+                        d.classList.remove('selected');
+                    });
+                    
+                    // 选中当前药材
+                    drawer.classList.add('selected');
+                    
+                    // 设置当前药材
+                    gameState.currentMedicine = medicine.name;
+                    currentMedicineDisplay.textContent = `当前药材：${medicine.name}`;
+                    
+                    // 重置称重
+                    gameState.currentWeight = 0;
+                    scaleReading.textContent = '0克';
+                    
+                    messageDisplay.textContent = `已选择${medicine.name}，请称重`;
+                    messageDisplay.classList.remove('completed');
+                });
+                
+                medicineCabinet.appendChild(drawer);
+            });
+        }
+        
+        // 更新药方显示
+        function updatePrescriptionDisplay() {
+            prescriptionList.innerHTML = '';
+            gameState.currentPrescription.items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'prescription-item';
+                
+                const nameSpan = document.createElement('span');
+                nameSpan.textContent = item.name;
+                
+                const weightSpan = document.createElement('span');
+                weightSpan.textContent = `${item.targetWeight}克`;
+                
+                li.appendChild(nameSpan);
+                li.appendChild(weightSpan);
+                prescriptionList.appendChild(li);
+            });
+        }
+        
+        // 初始化按钮事件
+        function initButtons() {
+            document.getElementById('add-5g').addEventListener('click', () => {
+                if (!gameState.currentMedicine || gameState.isBrewing) return;
+                gameState.currentWeight += 5;
+                updateScale();
+            });
+            
+            document.getElementById('add-1g').addEventListener('click', () => {
+                if (!gameState.currentMedicine || gameState.isBrewing) return;
+                gameState.currentWeight += 1;
+                updateScale();
+            });
+            
+            document.getElementById('reset').addEventListener('click', () => {
+                if (!gameState.currentMedicine || gameState.isBrewing) return;
+                gameState.currentWeight = 0;
+                updateScale();
+            });
+            
+            document.getElementById('confirm').addEventListener('click', () => {
+                if (!gameState.currentMedicine || gameState.isBrewing) return;
+                
+                // 检查是否在当前药方中
+                const prescriptionItem = gameState.currentPrescription.items.find(
+                    item => item.name === gameState.currentMedicine
+                );
+                
+                if (!prescriptionItem) {
+                    messageDisplay.textContent = `${gameState.currentMedicine} 不在当前药方中，请重新选择`;
+                    return;
+                }
+                
+                // 检查是否已经添加过
+                if (gameState.completedMedicines.includes(gameState.currentMedicine)) {
+                    messageDisplay.textContent = `${gameState.currentMedicine} 已经添加过了`;
+                    return;
+                }
+                
+                // 检查重量是否匹配（允许±2克的误差）
+                if (Math.abs(gameState.currentWeight - prescriptionItem.targetWeight) <= 2) {
+                    // 成功添加
+                    gameState.completedMedicines.push(gameState.currentMedicine);
+                    messageDisplay.textContent = `成功添加 ${gameState.currentMedicine} ${gameState.currentWeight}克`;
+                    
+                    // 检查是否完成所有药材
+                    if (gameState.completedMedicines.length === gameState.currentPrescription.items.length) {
+                        messageDisplay.textContent = `所有药材已配齐！开始熬制${gameState.currentPrescription.name}...`;
+                        messageDisplay.classList.add('completed');
+                        startBrewing();
+                    }
+                } else {
+                    messageDisplay.textContent = `重量不匹配，需要${prescriptionItem.targetWeight}克，当前${gameState.currentWeight}克`;
+                }
+            });
+        }
+        
+        // 更新秤显示
+        function updateScale() {
+            scaleReading.textContent = `${gameState.currentWeight}克`;
+        }
+        
+        // 开始熬药动画
+        function startBrewing() {
+            gameState.isBrewing = true;
+            
+            // 创建气泡
+            for (let i = 0; i < 15; i++) {
+                setTimeout(() => {
+                    createBubble();
+                }, i * 500);
+            }
+            
+            // 完成提示
+            setTimeout(() => {
+                messageDisplay.textContent = `${gameState.currentPrescription.name}熬制完成！功效：${gameState.currentPrescription.description}`;
+                
+                // 重置游戏状态，准备下一轮
+                setTimeout(() => {
+                    resetGame();
+                }, 5000);
+            }, 8000);
+        }
+        
+        // 重置游戏
+        function resetGame() {
+            gameState.currentMedicine = null;
+            gameState.currentWeight = 0;
+            gameState.completedMedicines = [];
+            gameState.isBrewing = false;
+            
+            currentMedicineDisplay.textContent = '当前药材：无';
+            scaleReading.textContent = '0克';
+            messageDisplay.textContent = '请根据药方开始抓药';
+            messageDisplay.classList.remove('completed');
+            
+            document.querySelectorAll('.medicine-drawer').forEach(d => {
+                d.classList.remove('selected');
+            });
+        }
+        
+        // 创建气泡动画
+        function createBubble() {
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            
+            // 随机大小和位置
+            const size = Math.random() * 15 + 5;
+            const left = Math.random() * 80 + 10;
+            
+            bubble.style.width = `${size}px`;
+            bubble.style.height = `${size}px`;
+            bubble.style.left = `${left}%`;
+            bubble.style.bottom = '10px';
+            
+            // 动画
+            bubble.style.animation = `bubble ${Math.random() * 2 + 2}s linear forwards`;
+            
+            pot.appendChild(bubble);
+            
+            // 动画结束后移除气泡
+            setTimeout(() => {
+                if (bubble.parentNode) {
+                    bubble.parentNode.removeChild(bubble);
+                }
+            }, 3000);
+        }
+        
+        // 初始化药方选择器
+        function initPrescriptionSelector() {
+            prescriptionSelect.addEventListener('change', (e) => {
+                const selectedIndex = parseInt(e.target.value);
+                gameState.currentPrescription = prescriptions[selectedIndex];
+                gameState.completedMedicines = [];
+                gameState.isBrewing = false;
+                
+                updatePrescriptionDisplay();
+                resetGame();
+            });
+        }
+        
+        // 初始化游戏
+        function initGame() {
+            initMedicineCabinet();
+            initButtons();
+            initPrescriptionSelector();
+            updatePrescriptionDisplay();
+        }
+        
+        // 启动游戏
+        window.onload = initGame;
+    </script>
+</body>
+</html>
